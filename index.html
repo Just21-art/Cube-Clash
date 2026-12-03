@@ -3,18 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Cube Clash v1.5</title>
+<title>Cube Clash v1.6</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { overflow:hidden; background:#1a1a2e; font-family:Arial,sans-serif; touch-action:none; }
   canvas { display:block; width:100%; height:100%; }
   
-  .screen {
-    position:fixed; top:0; left:0; width:100%; height:100%;
-    background:linear-gradient(135deg, #1a0a1a 0%, #0a0a0a 100%);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    color:white; z-index:20; padding: 20px;
-  }
+  .screen { position:fixed; top:0; left:0; width:100%; height:100%; background:linear-gradient(135deg, #1a0a1a 0%, #0a0a0a 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; z-index:20; padding: 20px; }
   .hidden { display:none !important; }
 
   h1 { font-size:48px; color:#ffd700; letter-spacing:3px; margin-bottom:6px; text-shadow:0 0 30px rgba(255,215,0,0.8); }
@@ -22,67 +17,54 @@
   .record { color:#10b981; font-size:16px; margin-bottom:15px; font-weight:bold; }
   .label { color:#ffd700; font-size:16px; margin-bottom:10px; }
 
-  .colors { display:flex; gap:14px; margin-bottom:15px; }
+  .colors { display:flex; gap:14px; margin-bottom:15px; flex-wrap: wrap; justify-content: center; max-width: 350px;}
   .color-btn { width:50px; height:50px; border-radius:12px; border:3px solid transparent; cursor:pointer; transition:0.2s; }
   .color-btn.selected { border-color:#fff; transform:scale(1.15); box-shadow:0 0 22px currentColor; }
 
-  /* Стиль для Тыквы */
-  .pumpkin-btn {
-    width: 60px; height: 60px; background: #ff8c00; border-radius: 15px;
-    position: relative; cursor: pointer; border: 3px solid transparent;
-    margin-bottom: 15px; transition: 0.2s; box-shadow: 0 0 20px rgba(255,140,0,0.6);
-  }
+  .pumpkin-btn { width: 60px; height: 60px; background: #ff8c00; border-radius: 15px; position: relative; cursor: pointer; border: 3px solid transparent; margin-bottom: 15px; transition: 0.2s; box-shadow: 0 0 20px rgba(255,140,0,0.6); }
   .pumpkin-btn.selected { border-color: #fff; transform: scale(1.1); }
-  .pumpkin-btn::before {
-    content: ''; position: absolute; top: 15px; left: 12px; width: 10px; height: 10px; background: #000; border-radius: 2px; box-shadow: 26px 0 0 #000;
-  }
-  .pumpkin-btn::after {
-    content: ''; position: absolute; bottom: 12px; left: 15px; width: 30px; height: 12px; background: #000;
-    clip-path: polygon(0% 0%, 20% 100%, 40% 0%, 60% 100%, 80% 0%, 100% 100%, 100% 0%);
-  }
+  .pumpkin-btn::before { content: ''; position: absolute; top: 15px; left: 12px; width: 10px; height: 10px; background: #000; border-radius: 2px; box-shadow: 26px 0 0 #000; }
+  .pumpkin-btn::after { content: ''; position: absolute; bottom: 12px; left: 15px; width: 30px; height: 12px; background: #000; clip-path: polygon(0% 0%, 20% 100%, 40% 0%, 60% 100%, 80% 0%, 100% 100%, 100% 0%); }
+
+  /* Усиленный белый квадрат */
+  .white-btn { width: 60px; height: 60px; background: #ffffff; border-radius: 15px; cursor: pointer; border: 3px solid transparent; margin-bottom: 15px; transition: 0.2s; box-shadow: 0 0 25px rgba(255,255,255,0.8); }
+  .white-btn.selected { border-color: #ffd700; transform: scale(1.1); }
 
   .play-btn { padding:15px 30px; font-size:20px; background:#ffd700; color:#1a1a2e; border:none; border-radius:15px; font-weight:bold; cursor:pointer; margin-bottom:10px; width:100%; max-width:300px; }
   .play-btn:active { transform:scale(0.95); }
   .secondary-btn { background:#0f3460; color:#fff; border:2px solid #4dabf7; }
 
-  /* Выбор уровня */
   .level-btn { padding:15px; font-size:18px; background:#1e293b; color:#fff; border:2px solid #4dabf7; border-radius:15px; font-weight:bold; cursor:pointer; width:100%; max-width:300px; margin-bottom:10px; }
   .level-btn:active { background:#4dabf7; color:#1a1a2e; }
-  .level-btn span { display:block; font-size:12px; color:#888; margin-top:5px; font-weight:normal; }
+
+  .loc-btn { width: 80px; height: 80px; border-radius: 15px; border: 3px solid transparent; cursor: pointer; transition: 0.2s; }
+  .loc-btn.selected { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 20px currentColor; }
+
+  /* Кнопки */
+  .btn-row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; width: 100%; max-width: 320px; }
+  .btn-again { padding:15px; font-size:18px; background:#ffd700; color:#1a1a2e; border:none; border-radius:15px; font-weight:bold; cursor:pointer; flex: 1; }
+  .btn-menu { padding:15px; font-size:18px; background:#0f3460; color:#fff; border:2px solid #4dabf7; border-radius:15px; font-weight:bold; cursor:pointer; flex: 1; }
+
+  /* Отдельный стиль для кнопки назад, чтобы она не растягивалась */
+  .back-btn { padding:15px 30px; font-size:18px; background:#0f3460; color:#fff; border:2px solid #4dabf7; border-radius:15px; font-weight:bold; cursor:pointer; width: 100%; max-width: 300px; margin-top: 20px; }
 
   #hud { position:fixed; top:15px; left:0; width:100%; text-align:center; color:#ffd700; font-size:20px; font-weight:bold; pointer-events:none; z-index:5; text-shadow:0 0 10px rgba(255,215,0,0.7); }
-  #hud .best { color:#888; font-size:13px; margin-top:4px; }
-
   #pauseBtn { position:fixed; top:15px; right:15px; background:rgba(255,215,0,0.9); color:#1a1a2e; border:none; border-radius:10px; padding:8px 14px; font-size:16px; font-weight:bold; cursor:pointer; z-index:6; }
-
   .version { position:fixed; bottom:12px; right:12px; color:#ffd700; font-size:12px; opacity:0.6; font-weight:bold; z-index:5; }
-
-  #gameover h2 { color:#e94560; font-size:34px; margin-bottom:12px; }
-  #gameover p { font-size:20px; margin-bottom:8px; }
-  #gameover .best-text { color:#ffd700; margin-bottom:22px; }
-
-  .btn-row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
-  .btn-row button { padding:12px 22px; font-size:16px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; }
-  .btn-again { background:#ffd700; color:#1a1a2e; }
-  .btn-menu { background:#0f3460; color:#fff; }
 </style>
 </head>
 <body>
 
 <canvas id="game"></canvas>
 
-<div id="hud" class="hidden">
-  Очки: <span id="score">0</span>
-  <div class="best">Рекорд: <span id="best">0</span></div>
-</div>
-
+<div id="hud" class="hidden">Очки: <span id="score">0</span><div class="best">Рекорд: <span id="best">0</span></div></div>
 <button id="pauseBtn" class="hidden">⏸</button>
-<div class="version hidden" id="verLabel">v1.5</div>
+<div class="version hidden" id="verLabel">v1.6</div>
 
-<!-- ГЛАВНОЕ МЕНЮ -->
+<!-- МЕНЮ -->
 <div id="menu" class="screen">
   <h1>CUBE CLASH</h1>
-  <p class="subtitle">🎮 Версия 1.5</p>
+  <p class="subtitle">🎮 Версия 1.6</p>
   <p class="record">🏆 Рекорд: <span id="menuBest">0</span></p>
   
   <p class="label">Выбери персонажа:</p>
@@ -93,11 +75,15 @@
     <div class="color-btn" style="background:#51cf66;color:#51cf66" data-color="3"></div>
   </div>
   
-  <div class="pumpkin-btn" id="pumpkinBtn" data-color="4"></div>
-  <p class="label" style="font-size:12px; margin-top:-10px; margin-bottom:15px; color:#aaa;">Тыква (Секретный скин)</p>
+  <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 15px;">
+      <div class="pumpkin-btn" id="pumpkinBtn" data-color="4" title="Тыква"></div>
+      <div class="white-btn" id="whiteBtn" data-color="5" title="Белый квадрат"></div>
+  </div>
+  <p class="label" style="font-size:12px; margin-top:-10px; margin-bottom:15px; color:#aaa;">Секретные скины</p>
 
-  <button class="play-btn" id="playBtn">▶ ИГРАТЬ (с 1 уровня)</button>
+  <button class="play-btn" id="playBtn">▶ ИГРАТЬ</button>
   <button class="play-btn secondary-btn" id="levelsBtn">📋 УРОВНИ</button>
+  <button class="play-btn secondary-btn" id="locationsBtn" style="border-color:#ffd700; color:#ffd700;">🎨 ЛОКАЦИИ</button>
 </div>
 
 <!-- ВЫБОР УРОВНЯ -->
@@ -108,7 +94,21 @@
   <button class="level-btn" data-level="2">Уровень 3<span>Цель: 50 очков • Высокая скорость</span></button>
   <button class="level-btn" data-level="3">Уровень 4<span>Цель: 75 очков • Очень высокая</span></button>
   <button class="level-btn" data-level="4">Уровень 5<span>Цель: 100 очков • Безумная скорость</span></button>
-  <button class="btn-menu" id="backToMenuBtn" style="margin-top:15px; padding:12px 25px;">◀ Назад в меню</button>
+  <button class="back-btn" id="backToMenuBtn">◀ Назад в меню</button>
+</div>
+
+<!-- ВЫБОР ЛОКАЦИИ -->
+<div id="locationsScreen" class="screen hidden">
+  <h1 style="font-size:36px; margin-bottom:20px;">🎨 ЛОКАЦИИ</h1>
+  
+  <div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; justify-content: center;">
+      <div class="loc-btn" style="background: #16213e; border: 2px solid #4dabf7;" data-loc="blue" title="Синий"></div>
+      <div class="loc-btn" style="background: #1a0a1a; border: 2px solid #ff8c00;" data-loc="dark" title="Темный (Оригинал)"></div>
+      <div class="loc-btn" style="background: #0a1a0a; border: 2px solid #51cf66;" data-loc="green" title="Зеленый"></div>
+      <div class="loc-btn" style="background: #2a0a0a; border: 2px solid #e94560;" data-loc="red" title="Красный"></div>
+  </div>
+
+  <button class="back-btn" id="backToMenuFromLocBtn">◀ Назад в меню</button>
 </div>
 
 <!-- ПАУЗА -->
@@ -122,9 +122,9 @@
 
 <!-- КОНЕЦ ИГРЫ -->
 <div id="gameover" class="screen hidden">
-  <h2>💥 Игра окончена!</h2>
+  <h2 style="color:#e94560; font-size:34px; margin-bottom:12px;">💥 Игра окончена!</h2>
   <p>Твой результат: <span id="finalScore">0</span></p>
-  <p class="best-text">🏆 Рекорд: <span id="bestScore">0</span></p>
+  <p class="best-text" style="color:#ffd700; margin-bottom:22px;">🏆 Рекорд: <span id="bestScore">0</span></p>
   <div class="btn-row">
     <button class="btn-again" id="againBtn">🔄 Заново</button>
     <button class="btn-menu" id="menuBtn">🏠 Меню</button>
@@ -134,258 +134,121 @@
 <script>
 (function() {
   "use strict";
-
-  var canvas = document.getElementById("game");
-  var ctx = canvas.getContext("2d");
-
-  var COLORS = ["#ffd700", "#e94560", "#4dabf7", "#51cf66", "#ff8c00"]; 
+  var canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  var COLORS = ["#ffd700", "#e94560", "#4dabf7", "#51cf66", "#ff8c00", "#ffffff"]; 
   var selectedColor = 0;
-
   var W, H, groundY;
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-    groundY = H - 80;
-  }
-  resize();
-  window.addEventListener("resize", resize);
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; groundY = H - 80; }
+  resize(); window.addEventListener("resize", resize);
 
   var player, obstacles, score, speed, gameOver, paused;
   var gravity = 0.6, jumpPower = -14, spawnTimer, bestScore, rafId;
   var audioCtx = null;
-  
-  // Обновленные уровни
-  var LEVELS = [
-    { target: 15, speed: 4.5, spawnBase: 60 }, // 1
-    { target: 30, speed: 5.5, spawnBase: 50 }, // 2
-    { target: 50, speed: 6.5, spawnBase: 42 }, // 3
-    { target: 75, speed: 7.5, spawnBase: 35 }, // 4
-    { target: 100, speed: 9.0, spawnBase: 28 } // 5
-  ];
+  var LEVELS = [{target: 15, speed: 4.5, spawnBase: 60},{target: 30, speed: 5.5, spawnBase: 50},{target: 50, speed: 6.5, spawnBase: 42},{target: 75, speed: 7.5, spawnBase: 35},{target: 100, speed: 9.0, spawnBase: 28}];
   var currentLevel = 0;
+  var currentLocation = "dark";
 
   bestScore = parseInt(localStorage.getItem("cubeBest") || "0", 10) || 0;
   document.getElementById("menuBest").textContent = bestScore;
 
-  function beep(freq, dur) {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      var o = audioCtx.createOscillator();
-      var g = audioCtx.createGain();
-      o.frequency.value = freq;
-      o.type = "square";
-      g.gain.value = 0.05;
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.start();
-      o.stop(audioCtx.currentTime + dur);
-    } catch(e) {}
-  }
+  function beep(freq, dur) { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); var o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = freq; o.type = "square"; g.gain.value = 0.05; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur); } catch(e) {} }
 
   function init(levelIndex) {
-    currentLevel = levelIndex || 0;
-    groundY = H - 80;
+    currentLevel = levelIndex || 0; groundY = H - 80;
     player = { x:80, y:groundY-40, size:40, vy:0, onGround:true };
-    obstacles = [];
-    score = 0;
-    speed = LEVELS[currentLevel].speed;
-    gameOver = false;
-    paused = false;
-    spawnTimer = 0;
+    obstacles = []; score = 0; speed = LEVELS[currentLevel].speed; gameOver = false; paused = false; spawnTimer = 0;
     document.getElementById("score").textContent = "0 / " + LEVELS[currentLevel].target;
     document.getElementById("best").textContent = bestScore;
   }
 
-  function showScreen(id) {
-    ["menu", "levelsScreen", "pauseScreen", "gameover"].forEach(function(s) {
-      var el = document.getElementById(s);
-      if (el) el.classList.add("hidden");
-    });
-    if (id) document.getElementById(id).classList.remove("hidden");
-  }
+  function showScreen(id) { ["menu", "levelsScreen", "locationsScreen", "pauseScreen", "gameover"].forEach(function(s) { var el = document.getElementById(s); if (el) el.classList.add("hidden"); }); if (id) document.getElementById(id).classList.remove("hidden"); }
+  function startGame(levelIndex) { showScreen(null); document.getElementById("hud").classList.remove("hidden"); document.getElementById("pauseBtn").classList.remove("hidden"); document.getElementById("verLabel").classList.remove("hidden"); resize(); init(levelIndex); if (rafId) cancelAnimationFrame(rafId); loop(); }
+  function showMenu() { showScreen("menu"); document.getElementById("hud").classList.add("hidden"); document.getElementById("pauseBtn").classList.add("hidden"); document.getElementById("verLabel").classList.add("hidden"); document.getElementById("menuBest").textContent = bestScore; gameOver = true; paused = true; if (rafId) cancelAnimationFrame(rafId); }
+  function showLevels() { showScreen("levelsScreen"); document.getElementById("hud").classList.add("hidden"); document.getElementById("pauseBtn").classList.add("hidden"); document.getElementById("verLabel").classList.add("hidden"); gameOver = true; paused = true; if (rafId) cancelAnimationFrame(rafId); }
+  function showLocations() { showScreen("locationsScreen"); document.getElementById("hud").classList.add("hidden"); document.getElementById("pauseBtn").classList.add("hidden"); document.getElementById("verLabel").classList.add("hidden"); gameOver = true; paused = true; if (rafId) cancelAnimationFrame(rafId); }
+  function togglePause() { if (gameOver) return; if (paused) { paused = false; document.getElementById("pauseScreen").classList.add("hidden"); loop(); } else { paused = true; document.getElementById("pauseScreen").classList.remove("hidden"); } }
+  function jump() { if (gameOver || paused || !player) return; if (player.onGround) { player.vy = jumpPower; player.onGround = false; beep(700, 0.06); } }
 
-  function startGame(levelIndex) {
-    showScreen(null);
-    document.getElementById("hud").classList.remove("hidden");
-    document.getElementById("pauseBtn").classList.remove("hidden");
-    document.getElementById("verLabel").classList.remove("hidden");
-    resize();
-    init(levelIndex);
-    if (rafId) cancelAnimationFrame(rafId);
-    loop();
-  }
-
-  function showMenu() {
-    showScreen("menu");
-    document.getElementById("hud").classList.add("hidden");
-    document.getElementById("pauseBtn").classList.add("hidden");
-    document.getElementById("verLabel").classList.add("hidden");
-    document.getElementById("menuBest").textContent = bestScore;
-    gameOver = true;
-    paused = true;
-    if (rafId) cancelAnimationFrame(rafId);
-  }
-
-  function showLevels() {
-    showScreen("levelsScreen");
-    document.getElementById("hud").classList.add("hidden");
-    document.getElementById("pauseBtn").classList.add("hidden");
-    document.getElementById("verLabel").classList.add("hidden");
-    gameOver = true;
-    paused = true;
-    if (rafId) cancelAnimationFrame(rafId);
-  }
-
-  function togglePause() {
-    if (gameOver) return;
-    if (paused) {
-      paused = false;
-      document.getElementById("pauseScreen").classList.add("hidden");
-      loop();
-    } else {
-      paused = true;
-      document.getElementById("pauseScreen").classList.remove("hidden");
-    }
-  }
-
-  function jump() {
-    if (gameOver || paused || !player) return;
-    if (player.onGround) {
-      player.vy = jumpPower;
-      player.onGround = false;
-      beep(700, 0.06);
-    }
-  }
-
-  function spawnObstacle() {
-    var type = Math.random() < 0.6 ? "square" : "spike";
-    var size = 30 + Math.random() * 30;
-    obstacles.push({
-      x: W + 50,
-      y: groundY - size,
-      w: type === "spike" ? size * 0.8 : size,
-      h: size,
-      type: type
-    });
-  }
+  function spawnObstacle() { var type = Math.random() < 0.6 ? "square" : "spike"; var size = 30 + Math.random() * 30; obstacles.push({ x: W + 50, y: groundY - size, w: type === "spike" ? size * 0.8 : size, h: size, type: type }); }
 
   function update() {
     if (gameOver || paused) return;
-
-    player.vy += gravity;
-    player.y += player.vy;
-
-    if (player.y >= groundY - player.size) {
-      player.y = groundY - player.size;
-      player.vy = 0;
-      player.onGround = true;
-    }
-
-    var cfg = LEVELS[currentLevel];
-    spawnTimer++;
-    if (spawnTimer > cfg.spawnBase + Math.random() * 30) {
-      spawnObstacle();
-      spawnTimer = 0;
-    }
-
+    player.vy += gravity; player.y += player.vy;
+    if (player.y >= groundY - player.size) { player.y = groundY - player.size; player.vy = 0; player.onGround = true; }
+    var cfg = LEVELS[currentLevel]; spawnTimer++;
+    if (spawnTimer > cfg.spawnBase + Math.random() * 30) { spawnObstacle(); spawnTimer = 0; }
     for (var i = obstacles.length - 1; i >= 0; i--) {
-      var o = obstacles[i];
-      o.x -= speed;
-
-      if (player.x < o.x + o.w &&
-          player.x + player.size > o.x &&
-          player.y < o.y + o.h &&
-          player.y + player.size > o.y) {
-        beep(200, 0.2);
-        endGame();
-        return;
-      }
-
-      if (o.x + o.w < 0) {
-        obstacles.splice(i, 1);
-        score++;
-        document.getElementById("score").textContent = score + " / " + cfg.target;
-        if (score % 5 === 0) speed += 0.2; // Плавное ускорение внутри уровня
-      }
+      var o = obstacles[i]; o.x -= speed;
+      if (player.x < o.x + o.w && player.x + player.size > o.x && player.y < o.y + o.h && player.y + player.size > o.y) { beep(200, 0.2); endGame(); return; }
+      if (o.x + o.w < 0) { obstacles.splice(i, 1); score++; document.getElementById("score").textContent = score + " / " + cfg.target; if (score % 5 === 0) speed += 0.2; }
     }
   }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    
+    if (currentLocation === "green") {
+        ctx.fillStyle = "#0a1a0a"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1a2a1a"; ctx.fillRect(0, groundY, W, H - groundY); 
+    } else if (currentLocation === "blue") {
+        ctx.fillStyle = "#16213e"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, groundY, W, H - groundY); 
+    } else if (currentLocation === "red") {
+        ctx.fillStyle = "#2a0a0a"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1a0000"; ctx.fillRect(0, groundY, W, H - groundY); 
+    } else if (currentLocation === "orange") {
+        ctx.fillStyle = "#2a1500"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1a0a00"; ctx.fillRect(0, groundY, W, H - groundY); 
+    } else {
+        var grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#1a0a1a"); grad.addColorStop(1, "#0a0a0a");
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#0f3460"; ctx.fillRect(0, groundY, W, H - groundY); 
+        ctx.strokeStyle = "#ffd700"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+    }
 
-    // Фон
-    var grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#16213e"); grad.addColorStop(1, "#0f3460");
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-
-    // Земля
-    ctx.fillStyle = "#0f3460";
-    ctx.fillRect(0, groundY, W, H - groundY);
-    ctx.strokeStyle = "#ffd700";
-    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
-
-    // Игрок
     var c = COLORS[selectedColor];
     ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 20;
-    
     if (selectedColor === 4) {
-        // Тыква
         ctx.fillRect(player.x, player.y, player.size, player.size);
-        ctx.fillStyle = "#000";
-        ctx.fillRect(player.x + 8, player.y + 10, 8, 8);
-        ctx.fillRect(player.x + 24, player.y + 10, 8, 8);
-        ctx.beginPath();
-        ctx.moveTo(player.x + 10, player.y + 28); ctx.lineTo(player.x + 15, player.y + 22);
-        ctx.lineTo(player.x + 20, player.y + 28); ctx.lineTo(player.x + 25, player.y + 22);
-        ctx.lineTo(player.x + 30, player.y + 28); ctx.lineTo(player.x + 30, player.y + 32);
-        ctx.lineTo(player.x + 10, player.y + 32); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#000"; ctx.fillRect(player.x + 8, player.y + 10, 8, 8); ctx.fillRect(player.x + 24, player.y + 10, 8, 8);
+        ctx.beginPath(); ctx.moveTo(player.x + 10, player.y + 28); ctx.lineTo(player.x + 15, player.y + 22); ctx.lineTo(player.x + 20, player.y + 28); ctx.lineTo(player.x + 25, player.y + 22); ctx.lineTo(player.x + 30, player.y + 28); ctx.lineTo(player.x + 30, player.y + 32); ctx.lineTo(player.x + 10, player.y + 32); ctx.closePath(); ctx.fill();
     } else {
         ctx.fillRect(player.x, player.y, player.size, player.size);
     }
     ctx.shadowBlur = 0;
 
-    // Препятствия
     for (var i = 0; i < obstacles.length; i++) {
       var o = obstacles[i];
       ctx.fillStyle = "#e94560"; ctx.shadowColor = "#e94560"; ctx.shadowBlur = 15;
-      if (o.type === "spike") {
-        ctx.beginPath(); ctx.moveTo(o.x, o.y + o.h); ctx.lineTo(o.x + o.w / 2, o.y); ctx.lineTo(o.x + o.w, o.y + o.h); ctx.closePath(); ctx.fill();
-      } else {
-        ctx.fillRect(o.x, o.y, o.w, o.h);
-      }
+      if (o.type === "spike") { ctx.beginPath(); ctx.moveTo(o.x, o.y + o.h); ctx.lineTo(o.x + o.w / 2, o.y); ctx.lineTo(o.x + o.w, o.y + o.h); ctx.closePath(); ctx.fill(); }
+      else { ctx.fillRect(o.x, o.y, o.w, o.h); }
     }
     ctx.shadowBlur = 0;
   }
 
-  function endGame() {
-    gameOver = true;
-    document.getElementById("finalScore").textContent = score;
-    if (score > bestScore) { bestScore = score; localStorage.setItem("cubeBest", bestScore); }
-    document.getElementById("bestScore").textContent = bestScore;
-    document.getElementById("pauseBtn").classList.add("hidden");
-    showScreen("gameover");
-  }
+  function endGame() { gameOver = true; document.getElementById("finalScore").textContent = score; if (score > bestScore) { bestScore = score; localStorage.setItem("cubeBest", bestScore); } document.getElementById("bestScore").textContent = bestScore; document.getElementById("pauseBtn").classList.add("hidden"); showScreen("gameover"); }
+  function loop() { if (gameOver || paused) return; update(); draw(); rafId = requestAnimationFrame(loop); }
 
-  function loop() {
-    if (gameOver || paused) return;
-    update();
-    draw();
-    rafId = requestAnimationFrame(loop);
-  }
-
-  // --- КНОПКИ ---
   document.getElementById("playBtn").addEventListener("click", function() { startGame(0); });
   document.getElementById("levelsBtn").addEventListener("click", showLevels);
+  document.getElementById("locationsBtn").addEventListener("click", showLocations);
   document.getElementById("backToMenuBtn").addEventListener("click", showMenu);
+  document.getElementById("backToMenuFromLocBtn").addEventListener("click", showMenu);
   
   var levelBtns = document.querySelectorAll(".level-btn");
-  for (var i = 0; i < levelBtns.length; i++) {
-    (function(btn) {
-      btn.addEventListener("click", function() {
-        var lvl = parseInt(btn.getAttribute("data-level"), 10);
-        startGame(lvl);
-      });
-    })(levelBtns[i]);
+  for (var i = 0; i < levelBtns.length; i++) { (function(btn) { btn.addEventListener("click", function() { var lvl = parseInt(btn.getAttribute("data-level"), 10); startGame(lvl); }); })(levelBtns[i]); }
+
+  var locBtns = document.querySelectorAll(".loc-btn");
+  for (var i = 0; i < locBtns.length; i++) {
+      (function(btn) {
+          btn.addEventListener("click", function() {
+              currentLocation = btn.getAttribute("data-loc");
+              for (var j = 0; j < locBtns.length; j++) locBtns[j].classList.remove("selected");
+              btn.classList.add("selected");
+              setTimeout(() => { showMenu(); }, 300);
+          });
+      })(locBtns[i]);
   }
 
   document.getElementById("againBtn").addEventListener("click", function() { startGame(currentLevel); });
@@ -394,8 +257,7 @@
   document.getElementById("resumeBtn").addEventListener("click", togglePause);
   document.getElementById("pauseMenuBtn").addEventListener("click", showMenu);
 
-  // Выбор цвета
-  var colorBtns = document.querySelectorAll(".color-btn, .pumpkin-btn");
+  var colorBtns = document.querySelectorAll(".color-btn, .pumpkin-btn, .white-btn");
   for (var i = 0; i < colorBtns.length; i++) {
     (function(btn) {
       btn.addEventListener("click", function() {
@@ -406,12 +268,9 @@
     })(colorBtns[i]);
   }
 
-  // Управление
   canvas.addEventListener("touchstart", function(e) { e.preventDefault(); jump(); }, { passive: false });
   canvas.addEventListener("mousedown", jump);
-
-  resize();
-  init(0);
+  resize(); init(0);
 })();
 </script>
 </body>
